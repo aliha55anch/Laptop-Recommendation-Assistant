@@ -3,10 +3,10 @@ import os
 import tempfile
 import unittest
 
+from data_module import load_clean_data
 from prediction_module import (FEATURES, LEVELS, compare_settings, evaluate,
-                               explain_rules, load_model, load_model_data, make_row,
-                               predict_level, prepare_data, price_level,
-                               save_model, train_best_tree)
+                               load_model, make_row, predict_level, prepare_data,
+                               price_level, save_model, train_best_tree)
 
 STRONG_LAPTOP = {"RAM_GB": 32, "Storage_GB": 1024, "Storage_Type": "SSD", "CPU_Tier": 5,
                  "CPU_Generation": 13, "GPU_Type": "Dedicated", "GPU_VRAM_GB": 8,
@@ -39,7 +39,7 @@ class TestData(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.df = load_model_data()
+        cls.df = load_clean_data()
         cls.X_train, cls.X_test, cls.y_train, cls.y_test, cls.limits = prepare_data()
 
     def test_price_is_not_an_input(self):
@@ -99,11 +99,6 @@ class TestDecisionTree(unittest.TestCase):
     def test_integrated_graphics_ignore_vram(self):
         row = make_row({**WEAK_LAPTOP, "GPU_VRAM_GB": 8})
         self.assertEqual(row["GPU_VRAM_GB"].iloc[0], 0)
-
-    def test_rules_are_explained(self):
-        rules = explain_rules(STRONG_LAPTOP, self.saved)
-        self.assertGreater(len(rules), 0)
-        self.assertIn("Condition is New", rules)
 
     def test_saved_model_can_be_loaded(self):
         with tempfile.TemporaryDirectory() as folder:

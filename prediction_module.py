@@ -36,11 +36,6 @@ FEATURES = [
 ]
 
 
-def load_model_data():
-    """Load all laptops from the clean data."""
-    return load_clean_data()
-
-
 def find_price_limits(train_prices):
     """The two prices that separate the three levels."""
     low = train_prices.quantile(0.33)
@@ -59,7 +54,7 @@ def price_level(price, low, high):
 
 def prepare_data():
     """Split the laptops 80/20, then label them."""
-    df = load_model_data()
+    df = load_clean_data()
     train, test = train_test_split(df, test_size=TEST_SIZE,
                                    random_state=RANDOM_SEED)
 
@@ -167,42 +162,6 @@ def make_row(specs):
 def predict_level(specs, saved):
     """Return "Basic", "Mid-Range" or "Premium"."""
     return saved["model"].predict(make_row(specs))[0]
-
-
-# Plain names for the rules shown on the web page
-NUMBER_NAMES = {
-    "RAM_GB": "RAM (GB)",
-    "Storage_GB": "Storage (GB)",
-    "CPU_Tier": "Processor tier",
-    "CPU_Generation": "Processor generation",
-    "GPU_VRAM_GB": "Graphics memory (GB)",
-}
-CODE_NAMES = {   # column: (name, meaning of 0, meaning of 1)
-    "Storage_Type_Code": ("Storage type", "HDD", "SSD"),
-    "GPU_Type_Code": ("Graphics", "Integrated", "Dedicated"),
-    "Condition_Code": ("Condition", "Used", "New"),
-}
-
-
-def explain_rules(specs, saved):
-    """List the questions the tree asked for this laptop, in order."""
-    row = make_row(specs)
-    tree = saved["model"]
-    rules = []
-    for node in tree.decision_path(row).indices:
-        if tree.tree_.children_left[node] == -1:   # last box: no more questions
-            continue
-        column = FEATURES[tree.tree_.feature[node]]
-        limit = tree.tree_.threshold[node]
-        value = row[column].iloc[0]
-        if column in CODE_NAMES:
-            name, zero, one = CODE_NAMES[column]
-            rules.append(f"{name} is {one if value == 1 else zero}")
-        else:
-            side = "at most" if value <= limit else "more than"
-            rules.append(f"{NUMBER_NAMES[column]} is {value:g}, "
-                         f"which is {side} {limit:g}")
-    return rules
 
 
 if __name__ == "__main__":

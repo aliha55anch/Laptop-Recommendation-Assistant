@@ -5,8 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from data_module import load_clean_data
-from prediction_module import (CHART_DIR, MODEL_FILE, RESULTS_FILE, explain_rules,
-                               load_model, predict_level)
+from prediction_module import CHART_DIR, MODEL_FILE, RESULTS_FILE, load_model, predict_level
 
 
 def page_price_level():
@@ -54,10 +53,6 @@ def page_price_level():
             "Premium": f"above PKR {high:,.0f}",
         }
         st.success(f"Predicted level: {level} ({ranges[level]})")
-
-        st.subheader("Tree rules used")
-        for number, rule in enumerate(explain_rules(specs, saved), start=1):
-            st.write(f"{number}. {rule}")
 
     st.subheader("Decision Tree results")
     scores = saved["test_scores"]
